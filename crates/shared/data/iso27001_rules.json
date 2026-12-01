@@ -1,0 +1,675 @@
+{
+  "themes": [
+    {
+      "name": "Organizational",
+      "controls": [
+        {
+          "id": "5.1",
+          "title": "Policies for information security",
+          "description": "Information security policy and topic-specific policies shall be defined, approved by management, published, communicated to and acknowledged by relevant personnel and relevant interested parties, and reviewed at planned intervals and if significant changes occur.",
+          "keywords": ["information security policy", "topic-specific policy", "policy approval", "policy review", "acknowledgement", "management commitment", "governance policy"],
+          "suggested_evidence": "Signed Information Security Policy (ISP), topic-specific security policies, annual management review minutes, and employee policy acknowledgement logs."
+        },
+        {
+          "id": "5.2",
+          "title": "Information security roles and responsibilities",
+          "description": "Information security roles and responsibilities shall be defined and allocated according to the organization needs.",
+          "keywords": ["roles and responsibilities", "CISO", "security owner", "RACI", "job description", "accountability", "information security governance"],
+          "suggested_evidence": "Information security RACI matrix, documented role charters (CISO/DPO/control owners), and job descriptions specifying security duties."
+        },
+        {
+          "id": "5.3",
+          "title": "Segregation of duties",
+          "description": "Conflicting duties and conflicting areas of responsibility shall be segregated.",
+          "keywords": ["segregation of duties", "separation of duties", "SoD", "dual control", "maker checker", "four-eyes", "conflict of interest", "peer review"],
+          "suggested_evidence": "Segregation of Duties (SoD) conflict matrix, RBAC role definitions separating dev/deploy/approve, and dual-approval workflow screenshots."
+        },
+        {
+          "id": "5.4",
+          "title": "Management responsibilities",
+          "description": "Management shall require all personnel to apply information security in accordance with the established information security policy, topic-specific policies and procedures of the organization.",
+          "keywords": ["management responsibility", "leadership", "executive oversight", "enforce security", "managerial support", "compliance enforcement"],
+          "suggested_evidence": "Executive security steering committee charters, management communications, and periodic compliance attestation sign-offs."
+        },
+        {
+          "id": "5.5",
+          "title": "Contact with authorities",
+          "description": "The organization shall establish and maintain contact with relevant authorities.",
+          "keywords": ["authorities", "regulators", "law enforcement", "data protection authority", "CERT", "breach notification", "statutory contact"],
+          "suggested_evidence": "Maintained regulatory & law enforcement contact directory, breach notification escalation playbook, and regulator correspondence records."
+        },
+        {
+          "id": "5.6",
+          "title": "Contact with special interest groups",
+          "description": "The organization shall establish and maintain contact with special interest groups or other specialist security forums and professional associations.",
+          "keywords": ["special interest groups", "ISAC", "security forum", "professional association", "OWASP", "FIRST", "information sharing"],
+          "suggested_evidence": "Active memberships in security forums or ISACs, security mailing list subscriptions, and conference/working-group participation records."
+        },
+        {
+          "id": "5.7",
+          "title": "Threat intelligence",
+          "description": "Information relating to information security threats shall be collected and analyzed to produce threat intelligence.",
+          "keywords": ["threat intelligence", "CTI", "IOC", "threat feed", "CVE", "threat hunting", "MITRE ATT&CK", "advisories", "threat landscape"],
+          "suggested_evidence": "Threat intelligence feed subscriptions, periodic threat briefings, SIEM IOC ingestion logs, and risk register updates driven by threat reports."
+        },
+        {
+          "id": "5.8",
+          "title": "Information security in project management",
+          "description": "Information security shall be integrated into project management.",
+          "keywords": ["project management", "security gate", "SDLC gate", "security assessment", "privacy by design", "project charter", "risk checkpoint"],
+          "suggested_evidence": "Project security checklist/gate templates, completed project security sign-offs, and architecture security review tickets."
+        },
+        {
+          "id": "5.9",
+          "title": "Inventory of information and other associated assets",
+          "description": "An inventory of information and other associated assets, including owners, shall be developed and maintained.",
+          "keywords": ["asset inventory", "CMDB", "hardware inventory", "software inventory", "data inventory", "asset owner", "asset register"],
+          "suggested_evidence": "Up-to-date CMDB / asset register with assigned asset owners, cloud resource inventory exports, and MDM device enrollment lists."
+        },
+        {
+          "id": "5.10",
+          "title": "Acceptable use of information and other associated assets",
+          "description": "Rules for the acceptable use and procedures for handling information and other associated assets shall be identified, documented and implemented.",
+          "keywords": ["acceptable use", "AUP", "authorized use", "company devices", "internet usage", "email usage", "handling assets"],
+          "suggested_evidence": "Published Acceptable Use Policy (AUP), signed employee AUP acknowledgements, and periodic policy reminder records."
+        },
+        {
+          "id": "5.11",
+          "title": "Return of assets",
+          "description": "Personnel and other interested parties as appropriate shall return all the organization's assets in their possession upon change or termination of their employment, contract or agreement.",
+          "keywords": ["return of assets", "offboarding", "device return", "laptop return", "badge return", "termination checklist", "equipment recovery"],
+          "suggested_evidence": "HR/IT offboarding checklists showing laptop, token, and badge return confirmation, plus courier tracking/asset sign-in receipts."
+        },
+        {
+          "id": "5.12",
+          "title": "Classification of information",
+          "description": "Information shall be classified according to the information security needs of the organization based on confidentiality, integrity, availability and relevant interested party requirements.",
+          "keywords": ["information classification", "data classification", "confidential", "internal", "public", "restricted", "sensitivity level", "CIA triad"],
+          "suggested_evidence": "Data Classification Policy defining tiers (Public, Internal, Confidential, Restricted) and data inventory tagged by classification level."
+        },
+        {
+          "id": "5.13",
+          "title": "Labelling of information",
+          "description": "An appropriate set of procedures for information labelling shall be developed and implemented in accordance with the information classification scheme adopted by the organization.",
+          "keywords": ["labelling", "data labeling", "sensitivity label", "watermark", "metadata tag", "classification header", "marking"],
+          "suggested_evidence": "Information labelling procedures, M365/Google Workspace sensitivity label configurations, and sample labelled documents/emails."
+        },
+        {
+          "id": "5.14",
+          "title": "Information transfer",
+          "description": "Information transfer rules, procedures, or agreements shall be in place for all types of transfer facilities within the organization and between the organization and other parties.",
+          "keywords": ["information transfer", "file transfer", "SFTP", "encrypted transfer", "data sharing agreement", "EDI", "secure exchange"],
+          "suggested_evidence": "Information Transfer Policy, secure file transfer (SFTP/MFT) configurations, and executed third-party data transfer agreements."
+        },
+        {
+          "id": "5.15",
+          "title": "Access control",
+          "description": "Rules to control physical and logical access to information and other associated assets shall be established and implemented based on business and information security requirements.",
+          "keywords": ["access control", "least privilege", "need to know", "RBAC", "ABAC", "authorization", "access policy", "logical access"],
+          "suggested_evidence": "Access Control Policy, RBAC permission matrices, IAM policy exports enforcing least privilege, and firewall/ACL rulesets."
+        },
+        {
+          "id": "5.16",
+          "title": "Identity management",
+          "description": "The full life cycle of identities shall be managed.",
+          "keywords": ["identity management", "IAM", "identity lifecycle", "SSO", "service account", "unique user ID", "directory", "Okta", "Entra ID"],
+          "suggested_evidence": "Identity Provider (IdP) configuration exports, unique user ID naming standards, and service account inventory with owners."
+        },
+        {
+          "id": "5.17",
+          "title": "Authentication information",
+          "description": "Allocation and management of authentication information shall be controlled by a management process, including advising personnel on appropriate handling of authentication information.",
+          "keywords": ["authentication information", "password policy", "secret management", "API keys", "credentials", "password rotation", "vault", "initial password"],
+          "suggested_evidence": "Password & Credential Management Standard, secrets vault configuration (e.g., HashiCorp Vault/AWS Secrets Manager), and initial password reset enforcement settings."
+        },
+        {
+          "id": "5.18",
+          "title": "Access rights",
+          "description": "Access rights to information and other associated assets shall be provisioned, reviewed, modified and removed in accordance with the organization's topic-specific policy on and rules for access control.",
+          "keywords": ["access rights", "access review", "user provisioning", "deprovisioning", "recertification", "revocation", "joiner mover leaver"],
+          "suggested_evidence": "Quarterly user access review (UAR) sign-off logs, Joiner-Mover-Leaver (JML) ticket samples, and automated deprovisioning logs."
+        },
+        {
+          "id": "5.19",
+          "title": "Information security in supplier relationships",
+          "description": "Processes and procedures shall be defined and implemented to manage the information security risks associated with the use of supplier's products or services.",
+          "keywords": ["supplier security", "vendor risk", "TPRM", "third-party risk", "vendor assessment", "due diligence", "SOC 2 review"],
+          "suggested_evidence": "Third-Party Risk Management (TPRM) Policy, completed vendor security questionnaires, and vendor SOC 2 / ISO 27001 review records."
+        },
+        {
+          "id": "5.20",
+          "title": "Addressing information security within supplier agreements",
+          "description": "Relevant information security requirements shall be established and agreed with each supplier based on the type of supplier relationship.",
+          "keywords": ["supplier agreement", "vendor contract", "DPA", "SLA", "security addendum", "right to audit", "breach notification clause"],
+          "suggested_evidence": "Master Services Agreement (MSA) security schedules, signed Data Processing Agreements (DPAs), and standard vendor contract clauses."
+        },
+        {
+          "id": "5.21",
+          "title": "Managing information security in the ICT supply chain",
+          "description": "Processes and procedures shall be defined and implemented to manage the information security risks associated with the ICT products and services supply chain.",
+          "keywords": ["ICT supply chain", "SBOM", "subprocessor", "software supply chain", "dependency security", "fourth-party risk"],
+          "suggested_evidence": "ICT supply chain risk policy, SBOM/dependency governance records, approved subprocessor register, and supplier security attestations."
+        },
+        {
+          "id": "5.22",
+          "title": "Monitoring, review and change management of supplier services",
+          "description": "The organization shall regularly monitor, review, evaluate and manage change in supplier information security practices and service delivery.",
+          "keywords": ["supplier monitoring", "vendor review", "annual vendor audit", "SLA monitoring", "supplier change management", "service review"],
+          "suggested_evidence": "Annual supplier security reassessment logs, vendor SLA/performance review scorecards, and supplier change notification records."
+        },
+        {
+          "id": "5.23",
+          "title": "Information security for use of cloud services",
+          "description": "Processes for acquisition, use, management and exit from cloud services shall be established in accordance with the organization's information security requirements.",
+          "keywords": ["cloud services", "cloud security", "AWS", "Azure", "GCP", "SaaS", "shared responsibility", "cloud exit", "tenant isolation"],
+          "suggested_evidence": "Cloud Security Policy, shared responsibility matrices, cloud CSPM compliance posture reports, and cloud exit/offboarding procedures."
+        },
+        {
+          "id": "5.24",
+          "title": "Information security incident management planning and preparation",
+          "description": "The organization shall plan and prepare for managing information security incidents by defining, establishing and communicating information security incident management processes, roles and responsibilities.",
+          "keywords": ["incident management", "incident response plan", "IRP", "CSIRT", "tabletop exercise", "escalation matrix", "playbook"],
+          "suggested_evidence": "Incident Response Plan (IRP), CSIRT roster and on-call schedule, incident severity matrix, and tabletop exercise reports."
+        },
+        {
+          "id": "5.25",
+          "title": "Assessment and decision on information security events",
+          "description": "The organization shall assess information security events and decide if they are to be categorized as information security incidents.",
+          "keywords": ["security event", "triage", "incident classification", "severity assessment", "SOC triage", "event categorization"],
+          "suggested_evidence": "Event triage runbooks, SIEM alert classification logs, and ticket records showing event-to-incident escalation decisions."
+        },
+        {
+          "id": "5.26",
+          "title": "Response to information security incidents",
+          "description": "Information security incidents shall be responded to in accordance with the documented procedures.",
+          "keywords": ["incident response", "containment", "eradication", "recovery", "breach handling", "incident ticket", "remediation"],
+          "suggested_evidence": "Incident response ticket logs demonstrating containment/eradication/recovery steps, timeline logs, and stakeholder notifications."
+        },
+        {
+          "id": "5.27",
+          "title": "Learning from information security incidents",
+          "description": "Knowledge gained from information security incidents shall be used to strengthen and improve the information security controls.",
+          "keywords": ["post-incident review", "lessons learned", "post-mortem", "root cause analysis", "RCA", "corrective action"],
+          "suggested_evidence": "Post-incident review (PIR) / RCA documents, lessons-learned action trackers, and evidence of implemented control improvements."
+        },
+        {
+          "id": "5.28",
+          "title": "Collection of evidence",
+          "description": "The organization shall establish and implement procedures for the identification, collection, acquisition and preservation of evidence related to information security events.",
+          "keywords": ["collection of evidence", "forensics", "chain of custody", "disk imaging", "log preservation", "legal hold", "integrity hash"],
+          "suggested_evidence": "Digital Forensics & Evidence Handling Procedure, chain-of-custody forms, and immutable forensic snapshot/log archive controls."
+        },
+        {
+          "id": "5.29",
+          "title": "Information security during disruption",
+          "description": "The organization shall plan how to maintain information security at an appropriate level during disruption.",
+          "keywords": ["business continuity", "BCP", "disruption", "degraded mode", "crisis management", "continuity plan", "resilience"],
+          "suggested_evidence": "Business Continuity Plan (BCP) security annex, alternate site security procedures, and continuity test reports verifying security controls."
+        },
+        {
+          "id": "5.30",
+          "title": "ICT readiness for business continuity",
+          "description": "ICT readiness shall be planned, implemented, maintained and tested based on business continuity objectives and ICT continuity requirements.",
+          "keywords": ["ICT readiness", "disaster recovery", "DRP", "RTO", "RPO", "failover test", "DR drill", "availability"],
+          "suggested_evidence": "Disaster Recovery Plan (DRP) with defined RTO/RPO targets, annual DR failover test results, and post-test remediation logs."
+        },
+        {
+          "id": "5.31",
+          "title": "Legal, statutory, regulatory and contractual requirements",
+          "description": "Legal, statutory, regulatory and contractual requirements relevant to information security and the organization's approach to meet these requirements shall be identified, documented and kept up to date.",
+          "keywords": ["legal compliance", "regulatory requirements", "statutory", "contractual", "GDPR", "HIPAA", "PCI DSS", "compliance register"],
+          "suggested_evidence": "Legal & Regulatory Obligations Register, periodic compliance gap reviews, and legal counsel review attestations."
+        },
+        {
+          "id": "5.32",
+          "title": "Intellectual property rights",
+          "description": "The organization shall implement appropriate procedures to protect intellectual property rights.",
+          "keywords": ["intellectual property", "IP rights", "software licensing", "copyright", "trademark", "proprietary code", "license compliance"],
+          "suggested_evidence": "Software License Compliance Policy, approved software register, license audit reports, and IP assignment clauses."
+        },
+        {
+          "id": "5.33",
+          "title": "Protection of records",
+          "description": "Records shall be protected from loss, destruction, falsification, unauthorized access and unauthorized release.",
+          "keywords": ["protection of records", "data retention", "archival", "audit records", "tamper protection", "retention schedule", "WORM"],
+          "suggested_evidence": "Records Retention & Disposal Schedule, immutable archive/WORM storage settings, and access control lists on audit repositories."
+        },
+        {
+          "id": "5.34",
+          "title": "Privacy and protection of PII",
+          "description": "The organization shall identify and meet the requirements regarding the preservation of privacy and protection of PII according to applicable laws and regulations and contractual requirements.",
+          "keywords": ["privacy", "PII", "personal data", "data protection", "GDPR", "PDPA", "DPIA", "data subject rights", "consent", "anonymization"],
+          "suggested_evidence": "Privacy Policy, Data Protection Impact Assessments (DPIAs), Record of Processing Activities (RoPA), and DSR handling logs."
+        },
+        {
+          "id": "5.35",
+          "title": "Independent review of information security",
+          "description": "The organization's approach to managing information security and its implementation including people, processes and technologies shall be reviewed independently at planned intervals, or when significant changes occur.",
+          "keywords": ["independent review", "internal audit", "external audit", "penetration test", "ISMS audit", "third-party audit", "assurance"],
+          "suggested_evidence": "Independent ISMS audit reports, SOC 2 / ISO 27001 external assessment reports, and audit remediation tracking logs."
+        },
+        {
+          "id": "5.36",
+          "title": "Compliance with policies, rules and standards for information security",
+          "description": "Compliance with the organization's information security policy, topic-specific policies, rules and standards shall be regularly reviewed.",
+          "keywords": ["policy compliance", "compliance review", "control testing", "exception tracking", "technical compliance", "baseline check"],
+          "suggested_evidence": "Periodic compliance self-assessment checklists, automated configuration compliance scan reports, and approved policy exception register."
+        },
+        {
+          "id": "5.37",
+          "title": "Documented operating procedures",
+          "description": "Operating procedures for information processing facilities shall be documented and made available to all personnel who need them.",
+          "keywords": ["operating procedures", "SOP", "runbook", "standard operating procedure", "maintenance guide", "operational documentation"],
+          "suggested_evidence": "IT Standard Operating Procedures (SOPs), system administration runbooks, and version-controlled internal wiki documentation."
+        }
+      ]
+    },
+    {
+      "name": "People",
+      "controls": [
+        {
+          "id": "6.1",
+          "title": "Screening",
+          "description": "Background verification checks on all candidates to become personnel shall be carried out prior to joining the organization and on an ongoing basis taking into consideration applicable laws, regulations and ethics and be proportional to the business requirements, the classification of the information to be accessed and the perceived risks.",
+          "keywords": ["screening", "background check", "vetting", "criminal check", "reference check", "employment verification", "pre-employment"],
+          "suggested_evidence": "Pre-employment Background Screening Policy, anonymized screening completion reports from HR/vendor, and onboarding gate logs."
+        },
+        {
+          "id": "6.2",
+          "title": "Terms and conditions of employment",
+          "description": "The employment contractual agreements shall state the personnel's and the organization's responsibilities for information security.",
+          "keywords": ["terms and conditions", "employment contract", "offer letter", "contractor agreement", "security obligations", "HR contract"],
+          "suggested_evidence": "Standard employment & contractor agreement templates containing information security clauses and signed contract samples."
+        },
+        {
+          "id": "6.3",
+          "title": "Information security awareness, education and training",
+          "description": "Personnel of the organization and relevant interested parties shall receive appropriate information security awareness, education and training and regular updates of the organization's information security policy, topic-specific policies and procedures, as relevant for their job function.",
+          "keywords": ["awareness", "security training", "phishing simulation", "annual training", "onboarding training", "education", "LMS"],
+          "suggested_evidence": "LMS security awareness training completion reports (>95%), phishing simulation campaign results, and training curriculum slides."
+        },
+        {
+          "id": "6.4",
+          "title": "Disciplinary process",
+          "description": "A disciplinary process shall be formalized and communicated to take actions against personnel and other relevant interested parties who have committed an information security policy violation.",
+          "keywords": ["disciplinary process", "policy violation", "sanctions", "HR disciplinary", "misconduct", "enforcement"],
+          "suggested_evidence": "Formal Disciplinary Policy covering security violations, employee handbook excerpts, and HR escalation procedure records."
+        },
+        {
+          "id": "6.5",
+          "title": "Responsibilities after termination or change of employment",
+          "description": "Information security responsibilities and duties that remain valid after termination or change of employment shall be defined, enforced and communicated to relevant personnel and other interested parties.",
+          "keywords": ["after termination", "post-employment", "role change", "offboarding", "surviving obligations", "exit interview"],
+          "suggested_evidence": "Exit interview / offboarding confirmation forms reiterating ongoing confidentiality and IP obligations after departure."
+        },
+        {
+          "id": "6.6",
+          "title": "Confidentiality or non-disclosure agreements",
+          "description": "Confidentiality or non-disclosure agreements reflecting the organization's needs for the protection of information shall be identified, documented, regularly reviewed and signed by personnel and other relevant interested parties.",
+          "keywords": ["confidentiality agreement", "NDA", "non-disclosure", "secrecy agreement", "mutual NDA", "third-party NDA"],
+          "suggested_evidence": "Executed employee & vendor NDA repository, standard NDA template, and annual legal review records."
+        },
+        {
+          "id": "6.7",
+          "title": "Remote working",
+          "description": "Security measures shall be implemented when personnel are working remotely to protect information accessed, processed or stored outside the organization's premises.",
+          "keywords": ["remote working", "work from home", "WFH", "telework", "hybrid work", "home network", "VPN", "remote workspace"],
+          "suggested_evidence": "Remote Working Security Policy, VPN/Zero Trust enforcement configurations, and endpoint disk-encryption compliance reports."
+        },
+        {
+          "id": "6.8",
+          "title": "Information security event reporting",
+          "description": "The organization shall provide a mechanism for personnel to report observed or suspected information security events through appropriate channels in a timely manner.",
+          "keywords": ["event reporting", "report phishing", "security hotline", "report incident", "whistleblower", "suspicious activity"],
+          "suggested_evidence": "Security incident reporting portal / phishing report button screenshots, employee reporting instructions, and sample reported event tickets."
+        }
+      ]
+    },
+    {
+      "name": "Physical",
+      "controls": [
+        {
+          "id": "7.1",
+          "title": "Physical security perimeters",
+          "description": "Security perimeters shall be defined and used to protect areas that contain information and other associated assets.",
+          "keywords": ["physical perimeter", "fencing", "badge access", "facility boundary", "locked doors", "card reader", "server room perimeter"],
+          "suggested_evidence": "Office/data center floor plans marking security perimeters, badge reader locations, and physical barrier inspection photos."
+        },
+        {
+          "id": "7.2",
+          "title": "Physical entry",
+          "description": "Secure areas shall be protected by appropriate entry controls and access points.",
+          "keywords": ["physical entry", "access badge", "keycard", "biometric", "visitor log", "reception", "escort", "tailgating"],
+          "suggested_evidence": "Physical access badge system user list, visitor sign-in/escort logs, and quarterly physical badge access review records."
+        },
+        {
+          "id": "7.3",
+          "title": "Securing offices, rooms and facilities",
+          "description": "Physical security for offices, rooms and facilities shall be designed and implemented.",
+          "keywords": ["secure rooms", "server room", "lockable cabinet", "facility security", "office lock", "restricted room"],
+          "suggested_evidence": "Facility security design checklist, server/MDF room lock specifications, and physical security audit walkthrough notes."
+        },
+        {
+          "id": "7.4",
+          "title": "Physical security monitoring",
+          "description": "Premises shall be continuously monitored for unauthorized physical access.",
+          "keywords": ["CCTV", "surveillance", "alarm system", "motion sensor", "security guard", "physical monitoring", "intrusion detection"],
+          "suggested_evidence": "CCTV camera coverage diagram, alarm monitoring contract/logs, and badge access anomaly alert records."
+        },
+        {
+          "id": "7.5",
+          "title": "Protecting against physical and environmental threats",
+          "description": "Protection against physical and environmental threats, such as natural disasters and other intentional or unintentional physical threats to infrastructure shall be designed and implemented.",
+          "keywords": ["environmental threats", "fire suppression", "smoke detector", "flood sensor", "earthquake", "HVAC", "water leak"],
+          "suggested_evidence": "Fire suppression & smoke detector inspection certificates, environmental sensor alerts (temperature/humidity/water), and facility risk assessment."
+        },
+        {
+          "id": "7.6",
+          "title": "Working in secure areas",
+          "description": "Security measures for working in secure areas shall be designed and implemented.",
+          "keywords": ["secure areas", "clean room", "restricted area", "no photography", "unsupervised work", "server room rules"],
+          "suggested_evidence": "Secure Area Operating Procedures (no unauthorized recording, dual-presence rules) and posted signage records."
+        },
+        {
+          "id": "7.7",
+          "title": "Clear desk and clear screen",
+          "description": "Clear desk rules for papers and removable storage media and clear screen rules for information processing facilities shall be defined and appropriately enforced.",
+          "keywords": ["clear desk", "clear screen", "screen lock", "auto-lock", "idle timeout", "clean desk", "unattended workstation"],
+          "suggested_evidence": "Clear Desk & Clear Screen Policy, MDM/GPO screen-lock timeout policy (e.g., 5-15 min), and physical walkthrough audit results."
+        },
+        {
+          "id": "7.8",
+          "title": "Equipment siting and protection",
+          "description": "Equipment shall be sited securely and protected.",
+          "keywords": ["equipment siting", "rack security", "privacy filter", "locked rack", "server placement", "physical protection"],
+          "suggested_evidence": "Server rack locking/siting diagram, privacy screen deployment records, and physical asset protection checklist."
+        },
+        {
+          "id": "7.9",
+          "title": "Security of assets off-premises",
+          "description": "Off-site assets shall be protected.",
+          "keywords": ["off-premises", "off-site", "travel security", "laptop theft", "unattended laptop", "transit protection"],
+          "suggested_evidence": "Off-Site Asset & Travel Security Policy, full-disk encryption compliance report, and remote-wipe capability confirmation."
+        },
+        {
+          "id": "7.10",
+          "title": "Storage media",
+          "description": "Storage media shall be managed through their life cycle of acquisition, use, transportation and disposal in accordance with the organization's classification scheme and handling requirements.",
+          "keywords": ["storage media", "USB", "removable media", "external drive", "media sanitization", "tape", "flash drive"],
+          "suggested_evidence": "Removable Media Policy, endpoint USB restriction settings, and media custody/destruction logs."
+        },
+        {
+          "id": "7.11",
+          "title": "Supporting utilities",
+          "description": "Information processing facilities shall be protected from power failures and other disruptions caused by failures in supporting utilities.",
+          "keywords": ["supporting utilities", "UPS", "backup generator", "power redundancy", "cooling", "telecommunications", "power outage"],
+          "suggested_evidence": "UPS battery test logs, backup generator maintenance & load-test certificates, and dual-power feed diagrams."
+        },
+        {
+          "id": "7.12",
+          "title": "Cabling security",
+          "description": "Cables carrying power, data or supporting information services shall be protected from interception, interference or damage.",
+          "keywords": ["cabling security", "network cabling", "conduit", "patch panel", "fiber optic", "cable tray", "wiretapping"],
+          "suggested_evidence": "Structured cabling diagrams, locked wiring closet inspection photos, and conduit/separation specifications."
+        },
+        {
+          "id": "7.13",
+          "title": "Equipment maintenance",
+          "description": "Equipment shall be maintained correctly to ensure availability, integrity and confidentiality of information.",
+          "keywords": ["equipment maintenance", "hardware maintenance", "repair vendor", "preventative maintenance", "service log", "RMA"],
+          "suggested_evidence": "Preventative maintenance schedules, vendor repair logs showing escort/data-sanitization before RMA, and warranty/support contracts."
+        },
+        {
+          "id": "7.14",
+          "title": "Secure disposal or re-use of equipment",
+          "description": "Items of equipment containing storage media shall be verified to ensure that any sensitive data and licensed software has been removed or securely overwritten prior to disposal or re-use.",
+          "keywords": ["secure disposal", "decommissioning", "data wiping", "NIST 800-88", "shredding", "degaussing", "e-waste", "sanitization"],
+          "suggested_evidence": "Certificates of Destruction (CoD) from certified e-waste vendors, NIST 800-88 sanitization wipe logs, and asset disposal register."
+        }
+      ]
+    },
+    {
+      "name": "Technological",
+      "controls": [
+        {
+          "id": "8.1",
+          "title": "User endpoint devices",
+          "description": "Information stored on, processed by or accessible via user endpoint devices shall be protected.",
+          "keywords": ["endpoint device", "MDM", "EDR", "laptop", "mobile device", "BYOD", "disk encryption", "BitLocker", "FileVault", "endpoint hardening"],
+          "suggested_evidence": "MDM enrollment & compliance dashboard export, EDR coverage report, and BitLocker/FileVault disk encryption verification logs."
+        },
+        {
+          "id": "8.2",
+          "title": "Privileged access rights",
+          "description": "The allocation and use of privileged access rights shall be restricted and managed.",
+          "keywords": ["privileged access", "PAM", "admin account", "root access", "sudo", "just-in-time", "JIT", "bastion", "break-glass"],
+          "suggested_evidence": "Privileged Access Management (PAM) policy, list of admin/root users with business justification, and quarterly privileged access review logs."
+        },
+        {
+          "id": "8.3",
+          "title": "Information access restriction",
+          "description": "Access to information and other associated assets shall be restricted in accordance with the established topic-specific policy on access control.",
+          "keywords": ["access restriction", "database permissions", "ACL", "row-level security", "bucket policy", "S3 permissions", "read-only"],
+          "suggested_evidence": "Database/storage ACL configurations, S3/cloud bucket public-access block screenshots, and application role permission matrices."
+        },
+        {
+          "id": "8.4",
+          "title": "Access to source code",
+          "description": "Read and write access to source code, development tools and software libraries shall be appropriately managed.",
+          "keywords": ["source code", "GitHub", "GitLab", "repository access", "branch protection", "code review", "SSH keys", "CI/CD permissions"],
+          "suggested_evidence": "Git repository access lists, branch protection rules requiring PR approvals, and periodic repository permission review logs."
+        },
+        {
+          "id": "8.5",
+          "title": "Secure authentication",
+          "description": "Secure authentication technologies and procedures shall be implemented based on information access restrictions and the topic-specific policy on access control.",
+          "keywords": ["secure authentication", "MFA", "multi-factor authentication", "2FA", "SSO", "SAML", "OIDC", "FIDO2", "brute force", "account lockout"],
+          "suggested_evidence": "IdP MFA enforcement screenshots (100% coverage), SSO/SAML configuration, and failed-login lockout policy settings."
+        },
+        {
+          "id": "8.6",
+          "title": "Capacity management",
+          "description": "The use of resources shall be monitored and adjusted in line with current and expected capacity requirements.",
+          "keywords": ["capacity management", "autoscaling", "CPU utilization", "disk space", "resource monitoring", "performance threshold", "scaling"],
+          "suggested_evidence": "Infrastructure monitoring dashboards (CPU/memory/disk alerts), cloud autoscaling policies, and quarterly capacity review notes."
+        },
+        {
+          "id": "8.7",
+          "title": "Protection against malware",
+          "description": "Protection against malware shall be implemented and supported by appropriate user awareness.",
+          "keywords": ["malware protection", "antivirus", "EDR", "anti-malware", "ransomware", "endpoint protection", "quarantine", "signature updates"],
+          "suggested_evidence": "Anti-malware / EDR deployment coverage report, real-time scanning & auto-update policy screenshots, and malware alert response logs."
+        },
+        {
+          "id": "8.8",
+          "title": "Management of technical vulnerabilities",
+          "description": "Information about technical vulnerabilities of information systems in use shall be obtained, the organization's exposure to such vulnerabilities shall be evaluated and appropriate measures shall be taken.",
+          "keywords": ["vulnerability management", "vulnerability scan", "CVE", "patching", "patch management", "CVSS", "Qualys", "Nessus", "Dependabot"],
+          "suggested_evidence": "Vulnerability Management Policy with remediation SLAs, recent vulnerability scan reports, and patch compliance/remediation tickets."
+        },
+        {
+          "id": "8.9",
+          "title": "Configuration management",
+          "description": "Configurations, including security configurations, of hardware, software, services and networks shall be established, documented, implemented, monitored and reviewed.",
+          "keywords": ["configuration management", "CIS benchmark", "hardening", "baseline configuration", "Terraform", "IaC", "drift detection", "security baseline"],
+          "suggested_evidence": "CIS hardening baselines, Terraform/IaC configuration repositories, and automated configuration drift scan reports."
+        },
+        {
+          "id": "8.10",
+          "title": "Information deletion",
+          "description": "Information stored in information systems, devices or in any other storage media shall be deleted when no longer required.",
+          "keywords": ["information deletion", "data deletion", "retention expiry", "purge", "right to erasure", "secure erase", "TTL"],
+          "suggested_evidence": "Data Deletion & Retention Policy, automated lifecycle purge job configurations, and sample customer data deletion logs."
+        },
+        {
+          "id": "8.11",
+          "title": "Data masking",
+          "description": "Data masking shall be used in accordance with the organization's topic-specific policy on access control and other related topic-specific policies, and business requirements, taking applicable legislation into consideration.",
+          "keywords": ["data masking", "pseudonymization", "anonymization", "redaction", "obfuscation", "tokenization", "synthetic data"],
+          "suggested_evidence": "Data masking/anonymization standard, database dynamic masking rules or redaction configs, and sanitized staging dataset proof."
+        },
+        {
+          "id": "8.12",
+          "title": "Data leakage prevention",
+          "description": "Data leakage prevention measures shall be applied to systems, networks and any other devices that process, store or transmit sensitive information.",
+          "keywords": ["data leakage prevention", "DLP", "data loss prevention", "egress control", "exfiltration", "CASB", "clipboard block", "USB block"],
+          "suggested_evidence": "DLP rule configurations (email/cloud/endpoint), blocked exfiltration alert logs, and egress filtering policies."
+        },
+        {
+          "id": "8.13",
+          "title": "Information backup",
+          "description": "Backup copies of information, software and systems shall be maintained and regularly tested in accordance with the agreed topic-specific policy on backup.",
+          "keywords": ["information backup", "backup policy", "snapshot", "offsite backup", "immutable backup", "restore test", "recovery testing"],
+          "suggested_evidence": "Backup Policy, automated backup schedule & success logs, immutable/offsite replication settings, and quarterly restore test reports."
+        },
+        {
+          "id": "8.14",
+          "title": "Redundancy of information processing facilities",
+          "description": "Information processing facilities shall be implemented with redundancy sufficient to meet availability requirements.",
+          "keywords": ["redundancy", "high availability", "multi-AZ", "multi-region", "failover", "load balancer", "cluster", "SLA"],
+          "suggested_evidence": "High-availability architecture diagrams (Multi-AZ/active-active), load balancer health check configs, and failover test logs."
+        },
+        {
+          "id": "8.15",
+          "title": "Logging",
+          "description": "Logs that record activities, exceptions, faults and other relevant events shall be produced, stored, protected and analyzed.",
+          "keywords": ["logging", "audit logs", "SIEM", "syslog", "CloudTrail", "log retention", "immutable logs", "event logging", "security logs"],
+          "suggested_evidence": "Logging & Monitoring Standard, centralized SIEM/log-aggregation architecture, log retention settings (e.g. 1 year), and log integrity controls."
+        },
+        {
+          "id": "8.16",
+          "title": "Monitoring activities",
+          "description": "Networks, systems and applications shall be monitored for anomalous behaviour and appropriate actions taken to evaluate potential information security incidents.",
+          "keywords": ["monitoring activities", "anomaly detection", "SOC", "SIEM alerts", "IDS", "IPS", "alerting", "continuous monitoring"],
+          "suggested_evidence": "SIEM correlation rule list, IDS/IPS alert dashboards, SOC alert triage SLAs, and sample alert investigation tickets."
+        },
+        {
+          "id": "8.17",
+          "title": "Clock synchronization",
+          "description": "The clocks of information processing systems used by the organization shall be synchronized to approved time sources.",
+          "keywords": ["clock synchronization", "NTP", "network time protocol", "UTC", "time sync", "time server", "chrony"],
+          "suggested_evidence": "NTP/Chrony configuration files across servers and network devices, pointing to authoritative UTC time sources."
+        },
+        {
+          "id": "8.18",
+          "title": "Use of privileged utility programs",
+          "description": "The use of utility programs that can be capable of overriding system and application controls shall be restricted and tightly controlled.",
+          "keywords": ["privileged utility", "system utility", "admin tools", "debug tools", "database console", "elevated utility"],
+          "suggested_evidence": "Restricted administrative utilities inventory, application allowlisting/sudo rules, and execution audit logs for privileged utilities."
+        },
+        {
+          "id": "8.19",
+          "title": "Installation of software on operational systems",
+          "description": "Procedures and measures shall be implemented to securely manage software installation on operational systems.",
+          "keywords": ["software installation", "application allowlisting", "approved software", "no local admin", "package control"],
+          "suggested_evidence": "Software Installation Policy, removal of local admin rights on endpoints, and approved software catalog / allowlist configuration."
+        },
+        {
+          "id": "8.20",
+          "title": "Networks security",
+          "description": "Networks and network devices shall be secured, managed and controlled to protect information in systems and applications.",
+          "keywords": ["network security", "firewall", "WAF", "DDoS", "VPC", "routing", "switch", "network ACL"],
+          "suggested_evidence": "Network Architecture Diagram, firewall rulebase review records, WAF/DDoS protection configs, and network device hardening checklists."
+        },
+        {
+          "id": "8.21",
+          "title": "Security of network services",
+          "description": "Security mechanisms, service levels and service requirements of network services shall be identified, implemented and monitored.",
+          "keywords": ["network services", "ISP SLA", "DNSSEC", "VPN service", "MPLS", "carrier security"],
+          "suggested_evidence": "ISP/network provider SLAs & security specifications, DNS security configurations, and periodic network service review records."
+        },
+        {
+          "id": "8.22",
+          "title": "Segregation of networks",
+          "description": "Groups of information services, users and information systems shall be segregated in the organization's networks.",
+          "keywords": ["network segregation", "segmentation", "VLAN", "subnet", "DMZ", "microsegmentation", "Zero Trust", "guest Wi-Fi"],
+          "suggested_evidence": "Network segmentation diagram showing VLAN/VPC isolation (prod/dev/corporate/guest), security group rules, and ACL tests."
+        },
+        {
+          "id": "8.23",
+          "title": "Web filtering",
+          "description": "Access to external websites shall be managed to reduce exposure to malicious content.",
+          "keywords": ["web filtering", "URL filtering", "DNS filtering", "secure web gateway", "SWG", "proxy", "malicious domains"],
+          "suggested_evidence": "DNS/Secure Web Gateway (SWG) filtering policy screenshots, blocked category lists, and threat-feed block logs."
+        },
+        {
+          "id": "8.24",
+          "title": "Use of cryptography",
+          "description": "Rules for the effective use of cryptography, including cryptographic key management, shall be defined and implemented.",
+          "keywords": ["cryptography", "encryption", "AES-256", "AES", "TLS", "HTTPS", "KMS", "key management", "key rotation", "PKI", "cipher", "encrypted at rest", "encrypted in transit"],
+          "suggested_evidence": "Cryptographic & Key Management Policy, KMS key rotation configuration, SSL/TLS scan report (TLS 1.2+/1.3), and database encryption-at-rest proof."
+        },
+        {
+          "id": "8.25",
+          "title": "Secure development life cycle",
+          "description": "Rules for the secure development of software and systems shall be established and applied.",
+          "keywords": ["secure development", "SDLC", "SSDLC", "DevSecOps", "CI/CD pipeline", "code review", "threat modeling"],
+          "suggested_evidence": "Secure SDLC Policy, CI/CD security pipeline definitions (SAST/SCA checks), and mandatory peer-review PR enforcement screenshots."
+        },
+        {
+          "id": "8.26",
+          "title": "Application security requirements",
+          "description": "Information security requirements shall be identified, specified and approved when developing or acquiring applications.",
+          "keywords": ["application security requirements", "OWASP ASVS", "functional security", "security stories", "appsec requirements"],
+          "suggested_evidence": "Application Security Requirements checklist (e.g., OWASP ASVS alignment) and approved security requirements in Jira/design docs."
+        },
+        {
+          "id": "8.27",
+          "title": "Secure system architecture and engineering principles",
+          "description": "Principles for engineering secure systems shall be established, documented, maintained and applied to any information system development activities.",
+          "keywords": ["secure architecture", "engineering principles", "defense in depth", "threat modeling", "zero trust architecture", "fail-safe"],
+          "suggested_evidence": "Secure Architecture & Engineering Guidelines, system threat models, and architecture review board (ARB) sign-off records."
+        },
+        {
+          "id": "8.28",
+          "title": "Secure coding",
+          "description": "Secure coding principles shall be applied to software development.",
+          "keywords": ["secure coding", "OWASP Top 10", "SAST", "static analysis", "input validation", "SQL injection", "XSS", "linting"],
+          "suggested_evidence": "Secure Coding Standards (OWASP Top 10), SAST tool scan reports (SonarQube/Semgrep/CodeQL), and developer secure-coding training logs."
+        },
+        {
+          "id": "8.29",
+          "title": "Security testing in development and acceptance",
+          "description": "Security testing processes shall be defined and implemented in the development life cycle.",
+          "keywords": ["security testing", "DAST", "penetration testing", "pentest", "UAT security", "fuzzing", "automated security tests"],
+          "suggested_evidence": "Annual third-party penetration test reports, CI/CD DAST/SAST test logs, and pre-release UAT security acceptance sign-offs."
+        },
+        {
+          "id": "8.30",
+          "title": "Outsourced development",
+          "description": "The organization shall direct, monitor and review the activities related to outsourced system development.",
+          "keywords": ["outsourced development", "third-party developers", "contractor code", "offshore dev", "acceptance testing"],
+          "suggested_evidence": "Outsourced Development Security Policy, contractor SOW security requirements, and internal code review/SAST verification of vendor deliverables."
+        },
+        {
+          "id": "8.31",
+          "title": "Separation of development, test and production environments",
+          "description": "Development, testing and production environments shall be separated and secured.",
+          "keywords": ["environment separation", "dev test prod", "staging", "production isolation", "non-prod", "segregated environments"],
+          "suggested_evidence": "Cloud account/VPC separation architecture showing isolated Dev, Test/Staging, and Production environments with separate credentials."
+        },
+        {
+          "id": "8.32",
+          "title": "Change management",
+          "description": "Changes to information processing facilities and information systems shall be subject to change management procedures.",
+          "keywords": ["change management", "change request", "CAB", "rollback plan", "deployment approval", "emergency change", "release management"],
+          "suggested_evidence": "Change Management Policy, sample change tickets showing testing, peer/CAB approval, rollback plans, and production deployment logs."
+        },
+        {
+          "id": "8.33",
+          "title": "Test information",
+          "description": "Test information shall be appropriately selected, protected and managed.",
+          "keywords": ["test information", "test data", "production data in test", "masked test data", "synthetic test data"],
+          "suggested_evidence": "Test Data Management Policy prohibiting unmasked production PII in non-prod environments, plus data sanitization script logs."
+        },
+        {
+          "id": "8.34",
+          "title": "Protection of information systems during audit testing",
+          "description": "Audit tests and other assurance activities involving assessment of operational systems shall be planned and agreed between the tester and appropriate management.",
+          "keywords": ["audit testing", "pentest authorization", "rules of engagement", "read-only audit", "maintenance window", "assurance testing"],
+          "suggested_evidence": "Signed Penetration Test Rules of Engagement (RoE), approved audit test plans, and read-only auditor account provisioning logs."
+        }
+      ]
+    }
+  ]
+}
