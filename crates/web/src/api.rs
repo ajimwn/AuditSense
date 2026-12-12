@@ -1,5 +1,6 @@
 use auditsense_shared::{
-    AnalyzeWorkspaceResponse, ReviewEvidenceRequest, UpdateControlRequest, WorkspaceState,
+    AnalyzeWorkspaceResponse, AuthResponse, ReviewEvidenceRequest, UpdateControlRequest, UserRole,
+    WorkspaceSessionRequest, WorkspaceState,
 };
 use gloo_net::http::Request;
 use serde::de::DeserializeOwned;
@@ -7,9 +8,30 @@ use serde::{Deserialize, Serialize};
 use wasm_bindgen::JsCast;
 use web_sys::{Blob, BlobPropertyBag, File, FormData, HtmlAnchorElement, Url};
 
+const STORAGE_USER_KEY: &str = "auditsense_user";
+const STORAGE_TOKEN_KEY: &str = "auditsense_token";
+const STORAGE_TOKEN_ACTOR_KEY: &str = "auditsense_token_actor";
+
 #[derive(Deserialize)]
 struct ApiErr {
     detail: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct LocalUserSnapshot {
+    name: String,
+    role: UserRole,
+    department: String,
+}
+
+impl Default for LocalUserSnapshot {
+    fn default() -> Self {
+        Self {
+            name: "John Auditor".to_string(),
+            role: UserRole::Auditor,
+            department: "Internal Audit".to_string(),
+        }
+    }
 }
 
 async fn parse_error(response: gloo_net::http::Response) -> String {
@@ -27,11 +49,73 @@ async fn parse_error(response: gloo_net::http::Response) -> String {
     }
 }
 
+fn current_local_user() -> LocalUserSnapshot {
+    load_from_storage::<LocalUserSnapshot>(STORAGE_USER_KEY)
+        .filter(|u| !u.name.trim().is_empty())
+        .unwrap_or_default()
+}
+
+fn actor_fingerprint(u: &LocalUserSnapshot) -> String {
+    format!("{}|{}|{}", u.name.trim(), u.role.as_str(), u.department.trim())
+}
+
+async fn request_fresh_session_token(u: &LocalUserSnapshot) -> Result<String, String> {
+    let req = WorkspaceSessionRequest {
+        name: u.name.clone(),
+        role: u.role,
+        department: u.department.clone(),
+    };
+    let response = Request::post("/api/auth/session")
+        .json(&req)
+        .map_err(|e| format!("Session serialization error: {e}"))?
+        .send()
+        .await
+        .map_err(|e| format!("Network error acquiring session: {e}"))?;
+
+    if !response.ok() {
+        return Err(parse_error(response).await);
+    }
+
+    let auth = response
+        .json::<AuthResponse>()
+        .await
+        .map_err(|e| format!("Invalid session JSON: {e}"))?;
+    save_to_storage(STORAGE_TOKEN_KEY, &auth.token);
+    save_to_storage(STORAGE_TOKEN_ACTOR_KEY, &actor_fingerprint(u));
+    Ok(format!("Bearer {}", auth.token))
+}
+
+async fn ensure_auth_bearer(force_refresh: bool) -> Result<String, String> {
+    let u = current_local_user();
+    let fp = actor_fingerprint(&u);
+    if !force_refresh {
+        if let (Some(tok), Some(saved_fp)) = (
+            load_from_storage::<String>(STORAGE_TOKEN_KEY),
+            load_from_storage::<String>(STORAGE_TOKEN_ACTOR_KEY),
+        ) {
+            if !tok.trim().is_empty() && saved_fp == fp {
+                return Ok(format!("Bearer {tok}"));
+            }
+        }
+    }
+    request_fresh_session_token(&u).await
+}
+
 pub async fn fetch_workspace() -> Result<WorkspaceState, String> {
-    let response = Request::get("/api/workspace")
+    let mut auth = ensure_auth_bearer(false).await?;
+    let mut response = Request::get("/api/workspace")
+        .header("Authorization", &auth)
         .send()
         .await
         .map_err(|e| format!("Network error: {e}"))?;
+    if response.status() == 401 {
+        auth = ensure_auth_bearer(true).await?;
+        response = Request::get("/api/workspace")
+            .header("Authorization", &auth)
+            .send()
+            .await
+            .map_err(|e| format!("Network error: {e}"))?;
+    }
     if !response.ok() {
         return Err(parse_error(response).await);
     }
@@ -42,10 +126,20 @@ pub async fn fetch_workspace() -> Result<WorkspaceState, String> {
 }
 
 pub async fn reset_workspace() -> Result<WorkspaceState, String> {
-    let response = Request::post("/api/workspace/reset")
+    let mut auth = ensure_auth_bearer(false).await?;
+    let mut response = Request::post("/api/workspace/reset")
+        .header("Authorization", &auth)
         .send()
         .await
         .map_err(|e| format!("Network error: {e}"))?;
+    if response.status() == 401 {
+        auth = ensure_auth_bearer(true).await?;
+        response = Request::post("/api/workspace/reset")
+            .header("Authorization", &auth)
+            .send()
+            .await
+            .map_err(|e| format!("Network error: {e}"))?;
+    }
     if !response.ok() {
         return Err(parse_error(response).await);
     }
@@ -55,11 +149,11 @@ pub async fn reset_workspace() -> Result<WorkspaceState, String> {
         .map_err(|e| format!("Invalid workspace JSON: {e}"))
 }
 
-pub async fn analyze_workspace(
+fn build_analyze_form_data(
     policy_text: &str,
     files: &[File],
     actor: &str,
-) -> Result<AnalyzeWorkspaceResponse, String> {
+) -> Result<FormData, String> {
     let form_data = FormData::new().map_err(|_| "Failed to construct FormData".to_string())?;
     form_data
         .append_with_str("actor", actor)
@@ -76,13 +170,33 @@ pub async fn analyze_workspace(
             .append_with_str("text", policy_text)
             .map_err(|_| "Failed to append text".to_string())?;
     }
+    Ok(form_data)
+}
 
-    let response = Request::post("/api/workspace/analyze")
-        .body(form_data)
+pub async fn analyze_workspace(
+    policy_text: &str,
+    files: &[File],
+    actor: &str,
+) -> Result<AnalyzeWorkspaceResponse, String> {
+    let mut auth = ensure_auth_bearer(false).await?;
+    let mut response = Request::post("/api/workspace/analyze")
+        .header("Authorization", &auth)
+        .body(build_analyze_form_data(policy_text, files, actor)?)
         .map_err(|e| format!("Request error: {e}"))?
         .send()
         .await
         .map_err(|e| format!("Network error: {e}"))?;
+
+    if response.status() == 401 {
+        auth = ensure_auth_bearer(true).await?;
+        response = Request::post("/api/workspace/analyze")
+            .header("Authorization", &auth)
+            .body(build_analyze_form_data(policy_text, files, actor)?)
+            .map_err(|e| format!("Request error: {e}"))?
+            .send()
+            .await
+            .map_err(|e| format!("Network error: {e}"))?;
+    }
 
     if !response.ok() {
         return Err(parse_error(response).await);
@@ -98,12 +212,25 @@ pub async fn update_control(
     clause: &str,
     req: &UpdateControlRequest,
 ) -> Result<WorkspaceState, String> {
-    let response = Request::put(&format!("/api/controls/{clause}"))
+    let mut auth = ensure_auth_bearer(false).await?;
+    let mut response = Request::put(&format!("/api/controls/{clause}"))
+        .header("Authorization", &auth)
         .json(req)
         .map_err(|e| format!("Request serialization error: {e}"))?
         .send()
         .await
         .map_err(|e| format!("Network error: {e}"))?;
+
+    if response.status() == 401 {
+        auth = ensure_auth_bearer(true).await?;
+        response = Request::put(&format!("/api/controls/{clause}"))
+            .header("Authorization", &auth)
+            .json(req)
+            .map_err(|e| format!("Request serialization error: {e}"))?
+            .send()
+            .await
+            .map_err(|e| format!("Network error: {e}"))?;
+    }
 
     if !response.ok() {
         return Err(parse_error(response).await);
@@ -115,12 +242,11 @@ pub async fn update_control(
         .map_err(|e| format!("Invalid workspace JSON: {e}"))
 }
 
-pub async fn upload_control_evidence(
-    clause: &str,
+fn build_evidence_form_data(
     files: &[File],
     submitted_by: &str,
     submitted_department: &str,
-) -> Result<WorkspaceState, String> {
+) -> Result<FormData, String> {
     let form_data = FormData::new().map_err(|_| "Failed to construct FormData".to_string())?;
     form_data
         .append_with_str("submitted_by", submitted_by)
@@ -134,13 +260,34 @@ pub async fn upload_control_evidence(
             .append_with_blob_and_filename("file", file, &file.name())
             .map_err(|_| "Failed to append evidence file".to_string())?;
     }
+    Ok(form_data)
+}
 
-    let response = Request::post(&format!("/api/controls/{clause}/evidence"))
-        .body(form_data)
+pub async fn upload_control_evidence(
+    clause: &str,
+    files: &[File],
+    submitted_by: &str,
+    submitted_department: &str,
+) -> Result<WorkspaceState, String> {
+    let mut auth = ensure_auth_bearer(false).await?;
+    let mut response = Request::post(&format!("/api/controls/{clause}/evidence"))
+        .header("Authorization", &auth)
+        .body(build_evidence_form_data(files, submitted_by, submitted_department)?)
         .map_err(|e| format!("Evidence upload request failed: {e}"))?
         .send()
         .await
         .map_err(|e| format!("Network error uploading evidence: {e}"))?;
+
+    if response.status() == 401 {
+        auth = ensure_auth_bearer(true).await?;
+        response = Request::post(&format!("/api/controls/{clause}/evidence"))
+            .header("Authorization", &auth)
+            .body(build_evidence_form_data(files, submitted_by, submitted_department)?)
+            .map_err(|e| format!("Evidence upload request failed: {e}"))?
+            .send()
+            .await
+            .map_err(|e| format!("Network error uploading evidence: {e}"))?;
+    }
 
     if !response.ok() {
         return Err(parse_error(response).await);
@@ -157,12 +304,25 @@ pub async fn review_evidence(
     ev_id: &str,
     req: &ReviewEvidenceRequest,
 ) -> Result<WorkspaceState, String> {
-    let response = Request::post(&format!("/api/controls/{clause}/evidence/{ev_id}/review"))
+    let mut auth = ensure_auth_bearer(false).await?;
+    let mut response = Request::post(&format!("/api/controls/{clause}/evidence/{ev_id}/review"))
+        .header("Authorization", &auth)
         .json(req)
         .map_err(|e| format!("Review serialization error: {e}"))?
         .send()
         .await
         .map_err(|e| format!("Network error: {e}"))?;
+
+    if response.status() == 401 {
+        auth = ensure_auth_bearer(true).await?;
+        response = Request::post(&format!("/api/controls/{clause}/evidence/{ev_id}/review"))
+            .header("Authorization", &auth)
+            .json(req)
+            .map_err(|e| format!("Review serialization error: {e}"))?
+            .send()
+            .await
+            .map_err(|e| format!("Network error: {e}"))?;
+    }
 
     if !response.ok() {
         return Err(parse_error(response).await);
@@ -175,10 +335,21 @@ pub async fn review_evidence(
 }
 
 pub async fn delete_evidence(clause: &str, ev_id: &str) -> Result<WorkspaceState, String> {
-    let response = Request::delete(&format!("/api/controls/{clause}/evidence/{ev_id}"))
+    let mut auth = ensure_auth_bearer(false).await?;
+    let mut response = Request::delete(&format!("/api/controls/{clause}/evidence/{ev_id}"))
+        .header("Authorization", &auth)
         .send()
         .await
         .map_err(|e| format!("Network error: {e}"))?;
+
+    if response.status() == 401 {
+        auth = ensure_auth_bearer(true).await?;
+        response = Request::delete(&format!("/api/controls/{clause}/evidence/{ev_id}"))
+            .header("Authorization", &auth)
+            .send()
+            .await
+            .map_err(|e| format!("Network error: {e}"))?;
+    }
 
     if !response.ok() {
         return Err(parse_error(response).await);
@@ -191,10 +362,21 @@ pub async fn delete_evidence(clause: &str, ev_id: &str) -> Result<WorkspaceState
 }
 
 pub async fn delete_history_item(id: &str) -> Result<WorkspaceState, String> {
-    let response = Request::delete(&format!("/api/history/{id}"))
+    let mut auth = ensure_auth_bearer(false).await?;
+    let mut response = Request::delete(&format!("/api/history/{id}"))
+        .header("Authorization", &auth)
         .send()
         .await
         .map_err(|e| format!("Network error: {e}"))?;
+
+    if response.status() == 401 {
+        auth = ensure_auth_bearer(true).await?;
+        response = Request::delete(&format!("/api/history/{id}"))
+            .header("Authorization", &auth)
+            .send()
+            .await
+            .map_err(|e| format!("Network error: {e}"))?;
+    }
 
     if !response.ok() {
         return Err(parse_error(response).await);

@@ -17,3 +17,11 @@ quick-xml = "0.42"
 regex = "1"
 tracing = "0.1"
 tracing-subscriber = "0.3"
+rusqlite = { version = "0.32", features = ["bundled"] }
+argon2 = "0.5"
+rand_core = { version = "0.6", features = ["getrandom"] }
+jsonwebtoken = "9"
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"

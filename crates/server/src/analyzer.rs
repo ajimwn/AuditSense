@@ -70,6 +70,8 @@ struct RuleEmbeddingCache {
 
 pub struct SemanticEngine {
     model: TextEmbedding,
+    model_key: &'static str,
+    is_bge_model: bool,
     rules: Vec<RuleEntry>,
     rule_embeddings: Vec<Vec<f32>>,
     non_ascii_re: Regex,
@@ -77,20 +79,37 @@ pub struct SemanticEngine {
     clause_ref_re: Regex,
 }
 
-fn resolve_embedding_model() -> (&'static str, EmbeddingModel) {
-    let raw = std::env::var("AUDITSENSE_EMBEDDING_MODEL").unwrap_or_default();
+fn resolve_embedding_model_from_str(raw: &str) -> (&'static str, EmbeddingModel, bool) {
     match raw.trim().to_ascii_lowercase().as_str() {
-        "bge-small" | "bge-small-en-v1.5" => ("bge-small", EmbeddingModel::BGESmallENV15),
-        "bge-small-q" | "bge-small-en-v1.5-q" => ("bge-small-q", EmbeddingModel::BGESmallENV15Q),
-        "bge-base" | "bge-base-en-v1.5" => ("bge-base", EmbeddingModel::BGEBaseENV15),
-        _ => ("bge-large", EmbeddingModel::BGELargeENV15),
+        "bge-small" | "bge-small-en-v1.5" => ("bge-small", EmbeddingModel::BGESmallENV15, true),
+        "bge-small-q" | "bge-small-en-v1.5-q" => {
+            ("bge-small-q", EmbeddingModel::BGESmallENV15Q, true)
+        }
+        "bge-base" | "bge-base-en-v1.5" => ("bge-base", EmbeddingModel::BGEBaseENV15, true),
+        "bge-large" | "bge-large-en-v1.5" => ("bge-large", EmbeddingModel::BGELargeENV15, true),
+        _ => ("all-minilm-l6-v2", EmbeddingModel::AllMiniLML6V2, false),
     }
+}
+
+fn resolve_embedding_model() -> (&'static str, EmbeddingModel, bool) {
+    let raw = std::env::var("AUDITSENSE_EMBEDDING_MODEL").unwrap_or_default();
+    resolve_embedding_model_from_str(&raw)
 }
 
 fn resolve_fastembed_cache_dir() -> PathBuf {
     match std::env::var("FASTEMBED_CACHE_DIR") {
         Ok(dir) if !dir.trim().is_empty() => PathBuf::from(dir),
-        _ => PathBuf::from(".fastembed_cache"),
+        _ => {
+            let local = PathBuf::from(".fastembed_cache");
+            if local.join("models--Qdrant--all-MiniLM-L6-v2-onnx").exists() {
+                return local;
+            }
+            let workspace_root = PathBuf::from("../../.fastembed_cache");
+            if workspace_root.exists() {
+                return workspace_root;
+            }
+            local
+        }
     }
 }
 
@@ -165,12 +184,12 @@ impl SemanticEngine {
             }
         }
 
-        let (model_key, model_variant) = resolve_embedding_model();
+        let (model_key, model_variant, is_bge_model) = resolve_embedding_model();
         let cache_dir = resolve_fastembed_cache_dir();
         let _ = fs::create_dir_all(&cache_dir);
 
         tracing::info!(
-            "Initializing hybrid semantic engine (model={model_key}, cache_dir={})...",
+            "Initializing local S-BERT/semantic engine (model={model_key}, cache_dir={})...",
             cache_dir.display()
         );
         let mut model = TextEmbedding::try_new(
@@ -178,7 +197,7 @@ impl SemanticEngine {
                 .with_cache_dir(cache_dir.clone())
                 .with_show_download_progress(true),
         )
-        .map_err(|e| format!("Failed to initialize BGE embedding model ({model_key}): {e}"))?;
+        .map_err(|e| format!("Failed to initialize embedding model ({model_key}): {e}"))?;
 
         let emb_cache_path =
             cache_dir.join(format!("iso27001_rule_embeddings_{model_key}.json"));
@@ -224,12 +243,14 @@ impl SemanticEngine {
         };
 
         tracing::info!(
-            "AuditSense Hybrid SemanticEngine ({model_key}) ready with {} ISO 27001:2022 controls.",
+            "AuditSense Local SemanticEngine ({model_key}) ready with {} ISO 27001:2022 controls.",
             rules.len()
         );
 
         Ok(Self {
             model,
+            model_key,
+            is_bge_model,
             rules,
             rule_embeddings,
             non_ascii_re: Regex::new(r"[^\x20-\x7E\n\r\t]+").unwrap(),
@@ -237,6 +258,10 @@ impl SemanticEngine {
             clause_ref_re: Regex::new(r"(?i)\b(?:A\.)?([5-8]\.(?:[1-9]|[12][0-9]|3[0-7]))\b")
                 .unwrap(),
         })
+    }
+
+    pub fn model_name(&self) -> &'static str {
+        self.model_key
     }
 
     pub fn analyze_policy(&mut self, user_text: &str) -> Result<Vec<AnalysisMatch>, String> {
@@ -250,11 +275,15 @@ impl SemanticEngine {
             return Ok(Vec::new());
         }
 
-        let instruction = "Represent this sentence for searching relevant passages: ";
-        let queries: Vec<String> = segments
-            .iter()
-            .map(|seg| format!("{instruction}{seg}"))
-            .collect();
+        let queries: Vec<String> = if self.is_bge_model {
+            let instruction = "Represent this sentence for searching relevant passages: ";
+            segments
+                .iter()
+                .map(|seg| format!("{instruction}{seg}"))
+                .collect()
+        } else {
+            segments.clone()
+        };
 
         let seg_embeddings = self
             .model
@@ -304,18 +333,31 @@ impl SemanticEngine {
                 let rule = &self.rules[rule_idx];
                 let explicitly_cited = cited_clauses.contains(&rule.id);
 
-                // Strict quality gates to eliminate noisy false positives
+                // Strict quality gates tuned per embedding model family to eliminate noisy false positives
                 if !explicitly_cited {
-                    if sem_score < 0.53 || combined < 0.58 {
-                        continue;
-                    }
-                    // Secondary hits in the same segment must be genuinely strong and close to #1
-                    if rank > 0 && (combined < 0.63 || top_combined - combined > 0.055) {
-                        continue;
+                    if self.is_bge_model {
+                        if sem_score < 0.53 || combined < 0.58 {
+                            continue;
+                        }
+                        if rank > 0 && (combined < 0.63 || top_combined - combined > 0.055) {
+                            continue;
+                        }
+                    } else {
+                        if sem_score < 0.36 || combined < 0.42 {
+                            continue;
+                        }
+                        if rank > 0 && (combined < 0.48 || top_combined - combined > 0.06) {
+                            continue;
+                        }
                     }
                 }
 
-                let confidence = calibrate_confidence(combined, sem_score, !matched_kws.is_empty());
+                let confidence = calibrate_confidence(
+                    combined,
+                    sem_score,
+                    !matched_kws.is_empty(),
+                    self.is_bge_model,
+                );
 
                 let entry = best_matches
                     .entry(rule.id.clone())
@@ -438,12 +480,16 @@ impl SemanticEngine {
             ));
         }
 
-        let instruction = "Represent this sentence for searching relevant passages: ";
-        let queries: Vec<String> = segments
-            .iter()
-            .take(16)
-            .map(|seg| format!("{instruction}{seg}"))
-            .collect();
+        let queries: Vec<String> = if self.is_bge_model {
+            let instruction = "Represent this sentence for searching relevant passages: ";
+            segments
+                .iter()
+                .take(16)
+                .map(|seg| format!("{instruction}{seg}"))
+                .collect()
+        } else {
+            segments.iter().take(16).cloned().collect()
+        };
 
         let embeddings = self
             .model
@@ -468,7 +514,7 @@ impl SemanticEngine {
             }
         }
 
-        let conf = calibrate_confidence(best_combined, best_sem, any_kw);
+        let conf = calibrate_confidence(best_combined, best_sem, any_kw, self.is_bge_model);
         let rule = &self.rules[rule_idx];
         let feedback = if conf >= 75 {
             format!(
@@ -578,20 +624,41 @@ fn compute_lexical_boost(
     (score.min(0.14), matched)
 }
 
-fn calibrate_confidence(combined: f32, sem_score: f32, has_keyword_hit: bool) -> i32 {
-    // BGE-large cosine scores for strong policy matches typically land in 0.62..0.84;
-    // combined (with lexical signal) lands in 0.58..0.95.
-    let base = if combined >= 0.76 {
-        80.0 + ((combined - 0.76) / 0.18) * 17.0
-    } else if combined >= 0.64 {
-        62.0 + ((combined - 0.64) / 0.12) * 18.0
-    } else if combined >= 0.55 {
-        48.0 + ((combined - 0.55) / 0.09) * 14.0
+fn calibrate_confidence(
+    combined: f32,
+    sem_score: f32,
+    has_keyword_hit: bool,
+    is_bge_model: bool,
+) -> i32 {
+    let base = if is_bge_model {
+        // BGE cosine scores for strong policy matches typically land in 0.62..0.84;
+        // combined (with lexical signal) lands in 0.58..0.95.
+        if combined >= 0.76 {
+            80.0 + ((combined - 0.76) / 0.18) * 17.0
+        } else if combined >= 0.64 {
+            62.0 + ((combined - 0.64) / 0.12) * 18.0
+        } else if combined >= 0.55 {
+            48.0 + ((combined - 0.55) / 0.09) * 14.0
+        } else {
+            (sem_score * 82.0).max(25.0)
+        }
     } else {
-        (sem_score * 82.0).max(25.0)
+        // S-BERT all-MiniLM-L6-v2 cosine scores typically span 0.36..0.78;
+        // combined (with lexical signal) lands in 0.40..0.90.
+        if combined >= 0.62 {
+            80.0 + ((combined - 0.62) / 0.25) * 17.0
+        } else if combined >= 0.48 {
+            62.0 + ((combined - 0.48) / 0.14) * 18.0
+        } else if combined >= 0.38 {
+            48.0 + ((combined - 0.38) / 0.10) * 14.0
+        } else {
+            (sem_score * 105.0).max(25.0)
+        }
     };
 
-    let bonus = if has_keyword_hit && sem_score >= 0.60 {
+    let bonus = if has_keyword_hit
+        && ((is_bge_model && sem_score >= 0.60) || (!is_bge_model && sem_score >= 0.40))
+    {
         3.0
     } else {
         0.0
@@ -693,5 +760,25 @@ mod tests {
         let a = l2_normalize(vec![3.0, 4.0]);
         let b = l2_normalize(vec![3.0, 4.0]);
         assert!((dot_product(&a, &b) - 1.0).abs() < 1e-5);
+    }
+
+    #[test]
+    fn model_resolution_defaults_to_all_minilm_l6_v2() {
+        let (key, variant, is_bge) = resolve_embedding_model_from_str("");
+        assert_eq!(key, "all-minilm-l6-v2");
+        assert!(matches!(variant, EmbeddingModel::AllMiniLML6V2));
+        assert!(!is_bge);
+
+        let (bge_key, _, bge_flag) = resolve_embedding_model_from_str("bge-small");
+        assert_eq!(bge_key, "bge-small");
+        assert!(bge_flag);
+    }
+
+    #[test]
+    fn calibrate_confidence_scales_sbert_scores() {
+        let low = calibrate_confidence(0.40, 0.38, false, false);
+        let high = calibrate_confidence(0.75, 0.65, true, false);
+        assert!(low >= 48 && low < 65);
+        assert!(high >= 88 && high <= 98);
     }
 }

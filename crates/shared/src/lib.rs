@@ -30,6 +30,75 @@ pub enum UserRole {
     Stakeholder,
 }
 
+impl UserRole {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Auditor => "Auditor",
+            Self::Stakeholder => "Stakeholder",
+        }
+    }
+
+    pub fn from_str_lossy(s: &str) -> Self {
+        if s.eq_ignore_ascii_case("Auditor") {
+            Self::Auditor
+        } else {
+            Self::Stakeholder
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct AuthUserProfile {
+    pub id: String,
+    pub username: String,
+    pub name: String,
+    pub role: UserRole,
+    pub department: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct RegisterRequest {
+    pub username: String,
+    pub display_name: String,
+    pub password: String,
+    pub role: UserRole,
+    pub department: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct LoginRequest {
+    pub username: String,
+    pub password: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct WorkspaceSessionRequest {
+    pub name: String,
+    pub role: UserRole,
+    pub department: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct AuthResponse {
+    pub token: String,
+    pub user: AuthUserProfile,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct AuditLogEntry {
+    pub id: i64,
+    pub event_id: String,
+    pub event_type: String,
+    pub iso_clause: Option<String>,
+    pub actor: String,
+    pub actor_role: String,
+    pub title: String,
+    pub detail: String,
+    pub previous_value: Option<String>,
+    pub new_value: Option<String>,
+    pub created_at: String,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum EvidenceReviewStatus {
     PendingReview,
@@ -140,6 +209,8 @@ pub struct AuditHistoryItem {
     pub matched_controls: usize,
     pub results: Vec<AuditItem>,
     pub original_text: String,
+    #[serde(default)]
+    pub uploaded_documents: Vec<String>,
     #[serde(default)]
     pub audited_by: String,
 }
