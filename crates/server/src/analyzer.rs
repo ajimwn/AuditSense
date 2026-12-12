@@ -1,8 +1,10 @@
 use auditsense_shared::{AnalysisMatch, IsoKnowledgeBase, RULES_JSON_EMBEDDED};
 use fastembed::{EmbeddingModel, TextEmbedding, TextInitOptions};
 use regex::Regex;
+use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 use std::fs;
+use std::path::PathBuf;
 
 const GENERIC_STOPWORDS: &[&str] = &[
     "information",
@@ -59,6 +61,13 @@ struct MatchCandidate {
     matched_keywords: Vec<String>,
 }
 
+#[derive(Serialize, Deserialize)]
+struct RuleEmbeddingCache {
+    rules_hash: u64,
+    control_count: usize,
+    embeddings: Vec<Vec<f32>>,
+}
+
 pub struct SemanticEngine {
     model: TextEmbedding,
     rules: Vec<RuleEntry>,
@@ -68,6 +77,32 @@ pub struct SemanticEngine {
     clause_ref_re: Regex,
 }
 
+fn resolve_embedding_model() -> (&'static str, EmbeddingModel) {
+    let raw = std::env::var("AUDITSENSE_EMBEDDING_MODEL").unwrap_or_default();
+    match raw.trim().to_ascii_lowercase().as_str() {
+        "bge-small" | "bge-small-en-v1.5" => ("bge-small", EmbeddingModel::BGESmallENV15),
+        "bge-small-q" | "bge-small-en-v1.5-q" => ("bge-small-q", EmbeddingModel::BGESmallENV15Q),
+        "bge-base" | "bge-base-en-v1.5" => ("bge-base", EmbeddingModel::BGEBaseENV15),
+        _ => ("bge-large", EmbeddingModel::BGELargeENV15),
+    }
+}
+
+fn resolve_fastembed_cache_dir() -> PathBuf {
+    match std::env::var("FASTEMBED_CACHE_DIR") {
+        Ok(dir) if !dir.trim().is_empty() => PathBuf::from(dir),
+        _ => PathBuf::from(".fastembed_cache"),
+    }
+}
+
+fn fnv1a_64(data: &[u8]) -> u64 {
+    let mut hash: u64 = 0xcbf29ce484222325;
+    for &b in data {
+        hash ^= b as u64;
+        hash = hash.wrapping_mul(0x100000001b3);
+    }
+    hash
+}
+
 impl SemanticEngine {
     pub fn initialize() -> Result<Self, String> {
         let json_str = match std::env::var("ISO_RULES_PATH") {
@@ -75,6 +110,7 @@ impl SemanticEngine {
                 .map_err(|e| format!("Failed to read ISO_RULES_PATH ({path}): {e}"))?,
             _ => RULES_JSON_EMBEDDED.to_string(),
         };
+        let rules_hash = fnv1a_64(json_str.as_bytes());
 
         let kb: IsoKnowledgeBase =
             serde_json::from_str(&json_str).map_err(|e| format!("Invalid ISO rules JSON: {e}"))?;
@@ -129,23 +165,66 @@ impl SemanticEngine {
             }
         }
 
-        tracing::info!("Initializing BAAI/bge-large-en-v1.5 hybrid semantic engine...");
-        let mut model = TextEmbedding::try_new(
-            TextInitOptions::new(EmbeddingModel::BGELargeENV15).with_show_download_progress(true),
-        )
-        .map_err(|e| format!("Failed to initialize BGE embedding model: {e}"))?;
-
-        let raw_rule_embeddings = model
-            .embed(rule_texts, Some(32))
-            .map_err(|e| format!("Failed to embed ISO 27001 rule corpus: {e}"))?;
-
-        let rule_embeddings = raw_rule_embeddings
-            .into_iter()
-            .map(l2_normalize)
-            .collect();
+        let (model_key, model_variant) = resolve_embedding_model();
+        let cache_dir = resolve_fastembed_cache_dir();
+        let _ = fs::create_dir_all(&cache_dir);
 
         tracing::info!(
-            "AuditSense Hybrid SemanticEngine ready with {} ISO 27001:2022 controls.",
+            "Initializing hybrid semantic engine (model={model_key}, cache_dir={})...",
+            cache_dir.display()
+        );
+        let mut model = TextEmbedding::try_new(
+            TextInitOptions::new(model_variant)
+                .with_cache_dir(cache_dir.clone())
+                .with_show_download_progress(true),
+        )
+        .map_err(|e| format!("Failed to initialize BGE embedding model ({model_key}): {e}"))?;
+
+        let emb_cache_path =
+            cache_dir.join(format!("iso27001_rule_embeddings_{model_key}.json"));
+        let cached_embeddings = fs::read_to_string(&emb_cache_path)
+            .ok()
+            .and_then(|raw| serde_json::from_str::<RuleEmbeddingCache>(&raw).ok())
+            .filter(|c| {
+                c.rules_hash == rules_hash
+                    && c.control_count == rules.len()
+                    && c.embeddings.len() == rules.len()
+            })
+            .map(|c| c.embeddings);
+
+        let rule_embeddings = if let Some(embeddings) = cached_embeddings {
+            tracing::info!(
+                "Loaded cached embeddings for {} controls from {}",
+                rules.len(),
+                emb_cache_path.display()
+            );
+            embeddings
+        } else {
+            let raw_rule_embeddings = model
+                .embed(rule_texts, Some(32))
+                .map_err(|e| format!("Failed to embed ISO 27001 rule corpus: {e}"))?;
+
+            let embeddings: Vec<Vec<f32>> = raw_rule_embeddings
+                .into_iter()
+                .map(l2_normalize)
+                .collect();
+
+            let cache_payload = RuleEmbeddingCache {
+                rules_hash,
+                control_count: rules.len(),
+                embeddings: embeddings.clone(),
+            };
+            if let Ok(serialized) = serde_json::to_string(&cache_payload) {
+                let tmp_path = emb_cache_path.with_extension("json.tmp");
+                if fs::write(&tmp_path, serialized).is_ok() {
+                    let _ = fs::rename(&tmp_path, &emb_cache_path);
+                }
+            }
+            embeddings
+        };
+
+        tracing::info!(
+            "AuditSense Hybrid SemanticEngine ({model_key}) ready with {} ISO 27001:2022 controls.",
             rules.len()
         );
 

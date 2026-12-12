@@ -1,0 +1,51 @@
+# Stage 1: Build Leptos WASM frontend and Rust Axum backend
+FROM rust:1-trixie AS builder
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    pkg-config \
+    libssl-dev \
+    curl \
+    ca-certificates \
+    clang \
+    g++ \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN rustup target add wasm32-unknown-unknown
+
+RUN curl -fsSL "https://github.com/trunk-rs/trunk/releases/download/v0.22.2/trunk-x86_64-unknown-linux-gnu.tar.gz" \
+    | tar -xz -C /usr/local/bin
+
+WORKDIR /app
+COPY Cargo.toml Cargo.lock ./
+COPY crates ./crates
+
+RUN cd /app/crates/web && trunk build --release
+RUN cargo build --release -p auditsense-server
+
+# Stage 2: Minimal runtime image with pre-cached BGE ONNX model & 93 rule embeddings
+FROM debian:trixie-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    libssl3 \
+    libstdc++6 \
+    libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+COPY --from=builder /app/target/release/auditsense-server /app/auditsense-server
+COPY --from=builder /app/crates/web/dist /app/dist
+
+ENV HOST=0.0.0.0
+ENV PORT=80
+ENV AUDITSENSE_DIST_DIR=/app/dist
+ENV AUDITSENSE_DATA_DIR=/tmp/auditsense_data
+ENV AUDITSENSE_EMBEDDING_MODEL=bge-small
+ENV FASTEMBED_CACHE_DIR=/app/.fastembed_cache
+ENV RUST_LOG=info
+
+RUN /app/auditsense-server --warmup
+
+EXPOSE 80
+CMD ["/app/auditsense-server"]

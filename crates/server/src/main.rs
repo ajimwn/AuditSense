@@ -796,6 +796,15 @@ fn find_dist_dir() -> Option<PathBuf> {
 async fn main() {
     tracing_subscriber::fmt::init();
 
+    if std::env::args().any(|a| a == "--warmup") {
+        tokio::task::spawn_blocking(SemanticEngine::initialize)
+            .await
+            .expect("Warmup task panicked")
+            .expect("Failed to warm up SemanticEngine");
+        tracing::info!("AuditSense SemanticEngine warmup complete.");
+        return;
+    }
+
     let store = WorkspaceStore::load_or_init().expect("Failed to initialize WorkspaceStore");
     let engine = tokio::task::spawn_blocking(SemanticEngine::initialize)
         .await
@@ -848,14 +857,44 @@ async fn main() {
         app = app.route("/", get(health_handler));
     }
 
+    let host = std::env::var("HOST").unwrap_or_else(|_| "127.0.0.1".to_string());
     let port = std::env::var("PORT").unwrap_or_else(|_| "8000".to_string());
-    let addr = format!("127.0.0.1:{port}");
+    let addr = format!("{host}:{port}");
     tracing::info!("AuditSense Rust server listening on http://{addr}");
 
     let listener = tokio::net::TcpListener::bind(&addr)
         .await
         .expect("Failed to bind TCP listener");
-    axum::serve(listener, app).await.expect("Server failed");
+    axum::serve(listener, app)
+        .with_graceful_shutdown(shutdown_signal())
+        .await
+        .expect("Server failed");
+}
+
+async fn shutdown_signal() {
+    let ctrl_c = async {
+        let _ = tokio::signal::ctrl_c().await;
+    };
+
+    #[cfg(unix)]
+    let terminate = async {
+        if let Ok(mut sig) =
+            tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())
+        {
+            sig.recv().await;
+        } else {
+            std::future::pending::<()>().await;
+        }
+    };
+
+    #[cfg(not(unix))]
+    let terminate = std::future::pending::<()>();
+
+    tokio::select! {
+        _ = ctrl_c => {},
+        _ = terminate => {},
+    }
+    tracing::info!("Shutdown signal received; draining AuditSense server.");
 }
 
 #[allow(dead_code)]

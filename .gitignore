@@ -3,3 +3,5 @@
 /.fastembed_cache/
 /data/
 .DS_Store
+.vercel
+.env*
